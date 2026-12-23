@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0E0D0B">
-<title>11% e북 리더</title>
+<meta name="theme-color" content="#0F3D8A">
+<title>11Protector 정품 도서 서재</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
   --bg:#F7F3EA;--ink:#221F1A;--sub:#7A7266;--accent:#B8874A;--rule:#DDD5C4;--chrome:rgba(247,243,234,.92);
+  --ui-navy:#0F3D8A;--ui-blue:#1C5FAE;--ui-bg:#F2F5FA;--ui-card:#FFFFFF;--ui-line:#DCE5F2;--ui-ink:#10203A;--ui-sub:#5A6B85;
   --serif:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo","Batang",Georgia,"Times New Roman",serif;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
@@ -20,38 +21,75 @@ html[data-theme=dark]{--bg:#16140F;--ink:#DDD6C7;--sub:#8C8474;--accent:#D3A464;
 
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input{-webkit-user-select:text;user-select:text}
-html,body{margin:0;height:100%;background:#0E0D0B;overflow:hidden;overscroll-behavior:none}
-body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:var(--ui-bg);overflow:hidden;overscroll-behavior:none}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--ui-ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 
 /* ---------- Auth ---------- */
 #auth{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(120% 80% at 50% 0%,#1A1712 0%,#0E0D0B 60%);color:#EDE6D8;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2F5FA 100%);color:var(--ui-ink);
   padding:calc(24px + var(--sat)) calc(24px + var(--sar)) calc(24px + var(--sab)) calc(24px + var(--sal));overflow-y:auto}
 #auth.on{display:flex}
-.auth-card{width:100%;max-width:360px;margin:auto 0;text-align:center}
-.brand{font-family:var(--serif);font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:#D3A464;margin:0}
-.brand::after{content:"";display:block;width:36px;height:2px;background:#B8874A;margin:18px auto 0}
-.book{font-family:var(--serif);font-size:20px;margin:22px 0 4px;color:#F1EADB}
-.book small{display:block;font-family:inherit;font-size:13px;color:#B8874A;letter-spacing:.08em;margin-top:6px}
-.author{font-size:13px;color:#9B9384;margin:10px 0 0}
-.lead{font-size:14px;line-height:1.65;color:#B5AD9D;margin:26px 0 18px}
-#code{width:100%;height:52px;border-radius:10px;border:1px solid #3A3328;background:#17140F;color:#F1EADB;
+.auth-card{width:100%;max-width:380px;margin:auto 0;text-align:center;background:var(--ui-card);border:1px solid var(--ui-line);
+  border-radius:20px;box-shadow:0 12px 40px rgba(15,61,138,.10);padding:32px 24px 24px}
+.emblem{width:56px;height:56px;color:var(--ui-navy);display:block;margin:0 auto 12px}
+.brand{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:.18em;color:var(--ui-navy);margin:0;padding-left:.18em}
+.brand-sub{font-size:14px;color:var(--ui-blue);font-weight:600;margin:6px 0 0}
+.lead{font-size:14px;line-height:1.65;color:var(--ui-sub);margin:22px 0 16px;word-break:keep-all}
+#code{width:100%;height:52px;border-radius:10px;border:1px solid var(--ui-line);background:#fff;color:var(--ui-ink);
   font:600 20px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;
   text-transform:uppercase;outline:none;-webkit-appearance:none;appearance:none}
-#code::placeholder{color:#5E5749;letter-spacing:.08em}
-#code:focus{border-color:#B8874A;box-shadow:0 0 0 3px rgba(184,135,74,.25)}
+#code::placeholder{color:#A3B0C6;letter-spacing:.08em}
+#code:focus{border-color:var(--ui-navy);box-shadow:0 0 0 3px rgba(28,95,174,.18)}
 #code.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.remember{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:10px 0 6px;font-size:14px;color:#B5AD9D;cursor:pointer}
-.remember input{width:18px;height:18px;accent-color:#B8874A;margin:0}
-#enter{width:100%;height:52px;border-radius:10px;background:linear-gradient(180deg,#D3A464,#B8874A);color:#16120B;font-weight:700;font-size:16px;letter-spacing:.04em}
+.remember{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:10px 0 6px;font-size:14px;color:var(--ui-sub);cursor:pointer}
+.remember input{width:18px;height:18px;accent-color:var(--ui-navy);margin:0}
+#enter{width:100%;height:52px;border-radius:10px;background:linear-gradient(180deg,var(--ui-blue),var(--ui-navy));color:#fff;font-weight:700;font-size:16px;letter-spacing:.04em}
 #enter:active{filter:brightness(.92)}
-#enter[disabled]{opacity:.55}
-#authErr{min-height:20px;margin:12px 0 0;font-size:13px;color:#E58B7B}
-.drm{font-size:12px;line-height:1.5;color:#7D7667;margin:28px 0 0;text-align:center;max-width:360px}
+#enter[disabled]{opacity:.6}
+#authErr{min-height:20px;margin:12px 0 0;font-size:13px;color:#C23B2B}
+.drm{font-size:12px;line-height:1.5;color:var(--ui-sub);margin:20px 0 0;text-align:center;max-width:380px}
+#auth :focus-visible,#shelf :focus-visible{outline-color:var(--ui-blue)}
+
+/* ---------- Shelf ---------- */
+#shelf{position:fixed;inset:0;display:none;flex-direction:column;background:var(--ui-bg);color:var(--ui-ink)}
+#shelf.on{display:flex}
+.shelf-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-bottom:1px solid var(--ui-line);
+  padding:calc(8px + var(--sat)) calc(14px + var(--sar)) 8px calc(14px + var(--sal))}
+.shelf-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.shelf-brand svg{width:34px;height:34px;flex:none;color:var(--ui-navy)}
+.shelf-brand div{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.shelf-brand strong{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--ui-navy)}
+.shelf-brand span{font-size:12px;color:var(--ui-sub)}
+.shelf-meta{display:flex;align-items:center;gap:6px;flex:none}
+#shelfLeft{font-size:12px;color:var(--ui-sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+#shelfRelock{font-size:12px;color:var(--ui-navy);border:1px solid var(--ui-line);border-radius:8px;padding:0 10px;background:#fff}
+.shelf-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px calc(14px + var(--sar)) calc(24px + var(--sab)) calc(14px + var(--sal))}
+.shelf-list{display:grid;grid-template-columns:1fr;gap:16px;max-width:1040px;margin:0 auto}
+@media (min-width:721px){.shelf-list{grid-template-columns:1fr 1fr}}
+.book-card{display:flex;gap:16px;padding:16px;background:var(--ui-card);border:1px solid var(--ui-line);border-radius:16px;box-shadow:0 4px 18px rgba(15,61,138,.07);min-width:0}
+.book-cover{flex:none;position:relative;align-self:flex-start}
+.book-cover img{display:block;width:118px;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:8px;box-shadow:0 6px 16px rgba(16,32,58,.22);background:#E6EDF7}
+.badge{position:absolute;left:6px;bottom:6px;background:linear-gradient(180deg,var(--ui-blue),var(--ui-navy));color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:5px 10px;white-space:nowrap;box-shadow:0 2px 8px rgba(15,61,138,.35)}
+.book-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.book-title{margin:0;font-size:19px;line-height:1.3;font-weight:800;color:var(--ui-navy)}
+.book-sub{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--ui-ink)}
+.book-meta{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--ui-sub)}
+.book-prog{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.book-prog .bar{flex:1;height:6px;border-radius:3px;background:#E6EDF7;overflow:hidden}
+.book-prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ui-blue),var(--ui-navy))}
+.book-prog .pct{font-size:12px;font-weight:600;color:var(--ui-sub);font-variant-numeric:tabular-nums;min-width:32px;text-align:right}
+.book-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+.btn{height:44px;min-width:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700;flex:1 1 auto;white-space:nowrap}
+.btn.primary{background:var(--ui-navy);color:#fff;border:1px solid var(--ui-navy)}
+.btn.ghost{background:#fff;color:var(--ui-navy);border:1px solid var(--ui-navy)}
+.btn:active{filter:brightness(.92)}
+.shelf-note{max-width:1040px;margin:20px auto 0;font-size:12px;line-height:1.6;color:var(--ui-sub);text-align:center}
+@media (max-width:720px){.book-cover img{width:104px}.book-title{font-size:17px}}
+@media (max-width:430px){.shelf-brand strong{font-size:13px;letter-spacing:.08em}.shelf-brand span{font-size:11px}#shelfLeft{font-size:11px}#shelfRelock{font-size:11px;padding:0 8px}}
 
 /* ---------- Reader ---------- */
 #reader{position:fixed;inset:0;display:none;background:var(--bg);color:var(--ink)}
@@ -65,6 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-w
 #topbar{top:0;padding-top:var(--sat);min-height:calc(48px + var(--sat));border-bottom:1px solid var(--rule)}
 #bottombar{bottom:0;padding-bottom:var(--sab);min-height:calc(52px + var(--sab));border-top:1px solid var(--rule)}
 #topbar button,#bottombar button{font-size:14px;color:var(--ink)}
+#topbar button{font-size:13px;padding:0 8px;min-width:40px}
 #btnSet{font-weight:700;font-family:var(--serif)}
 #chTitle{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bottombar .mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.3}
@@ -106,19 +145,17 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-w
 #setClose{display:block;width:100%;margin-top:4px;border-radius:10px;background:var(--rule)}
 
 /* ---------- Overlays ---------- */
-.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
 .ov.on{display:flex}
-#expired{z-index:15;background:rgba(14,13,11,.88);color:#EDE6D8}
-#expired p{font-family:var(--serif);font-size:20px;margin:0 0 22px}
-#expired button{min-width:200px;border-radius:10px;margin:5px 0;border:1px solid #3A3328}
-#btnExtend{background:linear-gradient(180deg,#D3A464,#B8874A);color:#16120B!important;font-weight:700;border:0!important}
-#btnRelock{color:#B5AD9D}
-#privacy{z-index:16;background:rgba(14,13,11,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#EDE6D8;font-size:15px}
-#loading{z-index:14;background:var(--bg);color:var(--sub);font-size:15px}
+#expired{z-index:42;background:rgba(10,24,52,.88);color:#fff}
+#expired p{font-size:20px;font-weight:700;margin:0 0 22px}
+#expired button{min-width:200px;border-radius:10px;margin:5px 0;border:1px solid rgba(255,255,255,.35)}
+#btnExtend{background:linear-gradient(180deg,#1C5FAE,#0F3D8A);color:#fff!important;font-weight:700;border:0!important}
+#btnRelock{color:#DCE5F2}
+#privacy{z-index:41;background:rgba(10,24,52,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:15px}
+#loading{z-index:40;background:var(--bg);color:var(--sub);font-size:15px}
 #loading::before{content:"";width:26px;height:26px;border:3px solid var(--rule);border-top-color:var(--accent);border-radius:50%;margin-bottom:14px;animation:spin .8s linear infinite}
-#loading.over{position:fixed}
 @keyframes spin{to{transform:rotate(360deg)}}
-#loading.on{display:flex}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{body > *{display:none !important}}
 </style>
@@ -127,22 +164,34 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-w
 
 <main id="auth" class="on" aria-label="접속 코드 입력">
   <div class="auth-card">
-    <h1 class="brand">11% e북 리더</h1>
-    <p class="book">《마감 설계자》<small>1교 열람용</small></p>
-    <p class="author">윤상혁 · 임홍택 지음 · 도서출판 11%</p>
-    <p class="lead">발급받은 접속 코드를 입력하면<br>책을 열람할 수 있습니다.</p>
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 4 8 13v18c0 15 10 25.5 24 29 14-3.5 24-14 24-29V13z" fill="currentColor"/><path d="m21 32 8 8 15-16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1 class="brand">11PROTECTOR</h1>
+    <p class="brand-sub">정품 도서 서재</p>
+    <p class="lead">《마감 설계자》 · 《부의 급행차선》 1교 열람용</p>
     <input id="code" data-test="auth-code" type="text" placeholder="11P-XXXX-XXXX" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-label="접속 코드">
     <label class="remember"><input id="remember" data-test="auth-remember" type="checkbox"> 이 기기에서 기억하기</label>
-    <button id="enter" data-test="auth-submit" type="button">책 열기</button>
+    <button id="enter" data-test="auth-submit" type="button">서재 열기</button>
     <p id="authErr" data-test="auth-error" role="alert" aria-live="polite"></p>
   </div>
   <p class="drm">이 열람본은 워터마크가 표시되고 복사·인쇄가 제한됩니다.</p>
 </main>
 
+<section id="shelf" aria-label="정품 도서 서재">
+  <header class="shelf-bar">
+    <div class="shelf-brand"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 4 8 13v18c0 15 10 25.5 24 29 14-3.5 24-14 24-29V13z" fill="currentColor"/><path d="m21 32 8 8 15-16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <div><strong>11PROTECTOR</strong><span>정품 도서 서재</span></div></div>
+    <div class="shelf-meta"><span id="shelfLeft" data-test="shelf-left">남은 시간 30:00</span><button id="shelfRelock" data-test="shelf-relock" type="button">코드 다시 입력</button></div>
+  </header>
+  <div class="shelf-scroll">
+    <div id="shelfList" class="shelf-list"></div>
+    <p id="shelfNote" class="shelf-note">정품 인증은 11Protector 앱에서 숨은코드를 스캔한 뒤 발급되는 1회성 서명 토큰으로 확인합니다. 이 화면은 데모 모드입니다.</p>
+  </div>
+</section>
+
 <section id="reader" aria-label="리더">
   <canvas id="view" data-test="view" role="img" aria-label="보호된 페이지"></canvas>
   <div id="pbar" data-test="progress" role="progressbar" aria-label="읽기 진행률" aria-valuemin="0" aria-valuemax="100"><div id="pbarFill"></div></div>
   <header id="topbar">
+    <button id="btnShelf" data-test="btn-shelf" type="button" aria-label="서재로 돌아가기">서재로</button>
     <button id="btnToc" data-test="btn-toc" type="button" aria-label="목차 열기">☰ 목차</button>
     <div id="chTitle"></div>
     <button id="btnSet" data-test="btn-settings" type="button" aria-label="읽기 설정 열기">Aa</button>
@@ -152,13 +201,6 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-w
     <div class="mid"><span id="pos" data-test="position" aria-live="off">1 / 10 · 3%</span><span id="left">남은 시간 29:58</span></div>
     <button id="btnNext" data-test="btn-next" type="button" aria-label="다음 페이지">다음 ▶</button>
   </footer>
-  <div id="loading" class="ov" role="status" aria-live="polite">복호화 중…</div>
-  <div id="expired" class="ov" role="alertdialog" aria-label="세션 만료">
-    <p>읽기 시간이 30분 지났습니다</p>
-    <button id="btnExtend" data-test="btn-extend" type="button">계속 읽기</button>
-    <button id="btnRelock" type="button">코드 다시 입력</button>
-  </div>
-  <div id="privacy" class="ov" role="status" aria-live="polite">탭을 다시 열면 이어서 읽습니다</div>
 </section>
 
 <div id="scrim"></div>
@@ -187,6 +229,14 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;min-w
   </div></div>
   <button id="setClose" type="button" aria-label="설정 닫기">닫기</button>
 </div>
+
+<div id="loading" class="ov" role="status" aria-live="polite">복호화 중…</div>
+<div id="expired" class="ov" role="alertdialog" aria-label="세션 만료">
+<p>읽기 시간이 30분 지났습니다</p>
+<button id="btnExtend" data-test="btn-extend" type="button">계속 읽기</button>
+<button id="btnRelock" type="button">코드 다시 입력</button>
+</div>
+<div id="privacy" class="ov" role="status" aria-live="polite">탭을 다시 열면 이어서 읽습니다</div>
 
 <script src="app.js" defer></script>
 </body>

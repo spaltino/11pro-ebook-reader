@@ -272,7 +272,7 @@
       begin(o.before, Math.min(2, lines.length) * L);
       placeLines(lines, L, function (ln, idx, yy) {
         var x = colX + ox + (ln.first ? (o.indent || 0) : hang);
-        lineOp(page.ops, ln, x, lineBase(yy, o.size, L), o.size, o.weight, theme.ink, true);
+        lineOp(page.ops, ln, x, lineBase(yy, o.size, L), o.size, o.weight, o.color || theme.ink, o.justify !== false);
       });
       sp = o.after;
     }
@@ -483,6 +483,43 @@
       page.closed = true;
     }
 
+    function titleIllus(b) {
+      var img = images[b.illus];
+      var items = [
+        { text: b.title, size: fs * 2.1, weight: 700, color: theme.ink, lh: 1.35, track: 0.12 },
+        { text: b.subtitle, size: fs * 1.05, weight: 400, color: theme.ink, lh: 1.55 },
+        { text: b.start, size: fs * 0.82, weight: 400, color: theme.sub, lh: 1.5 },
+        { text: b.author, size: fs * 0.98, weight: 400, color: theme.ink, lh: 1.5 },
+        { text: b.publisher, size: fs * 0.88, weight: 400, color: theme.ink, lh: 1.6 }
+      ];
+      items.forEach(function (e) {
+        e.lines = (e.text === "" || e.text == null) ? [] : wrapBalanced(e.track ? track(e.text, e.track) : String(e.text), e.size, e.weight, colW, 2);
+        e.H = e.lines.length * e.size * e.lh;
+      });
+      var textH = items.reduce(function (a, e) { return a + e.H; }, 0);
+      var gaps = [fs * 0.5, fs * 1.2, fs * 0.5, fs * 1.0, fs * 1.0]; // 제목→부제, 부제→start, start→저자, 저자→삽화, 삽화→출판사
+      var ih = Math.min(colH * 0.30, colW * 0.42 * img.h / img.w);
+      function total(h, g) { return textH + h + g.reduce(function (a, v) { return a + v; }, 0); }
+      var H = total(ih, gaps);
+      if (H > colH) { ih = Math.max(fs * 3, ih - (H - colH)); H = total(ih, gaps); }
+      if (H > colH) { gaps = gaps.map(function (v) { return v * 0.5; }); H = total(ih, gaps); }
+      var iw = ih * img.w / img.h;
+      freshPage(cur);
+      y = top + Math.max(0, (colH - H) / 2);
+      var o = page.ops;
+      function put(e) {
+        var L = e.size * e.lh;
+        e.lines.forEach(function (l) { o.push(T(l.s, cx, lineBase(y, e.size, L), e.size, e.weight, e.color, "center")); y += L; });
+      }
+      put(items[0]); y += gaps[0];
+      put(items[1]); y += gaps[1];
+      put(items[2]); y += gaps[2];
+      put(items[3]); y += gaps[3];
+      o.push({ k: "img", name: b.illus, x: cx - iw / 2, y: y, w: iw, h: ih }); y += ih + gaps[4];
+      put(items[4]);
+      page.closed = true; sp = 0;
+    }
+
     function stack(b, els) {
       freshPage(cur);
       y = top + colH * 0.32;
@@ -554,6 +591,7 @@
         case "step": paraLike(b, { size: fs * 0.97, weight: 700, lh: lh, before: 0, after: fs * 0.55 }); break;
         case "cg": paraLike(b, { size: fs * 0.97, weight: 700, lh: lh, before: fs, after: fs * 0.3 }); break;
         case "ci": paraLike(b, { size: fs * 0.93, weight: 400, lh: 1.6, before: 0, after: fs * 0.3, ox: fs * 0.9, hang: true }); break;
+        case "qn": paraLike(b, { size: fs * 0.85, weight: 400, lh: 1.6, before: 0, after: fs * 0.35, ox: fs * 0.9, color: theme.sub, justify: false }); break;
         case "q": quote(b); break;
         case "fig": figure(b); break;
         case "note": note(b); break;
@@ -564,6 +602,7 @@
         case "halftitle":
           stack(b, [{ text: b.text, size: fs * 1.9, weight: 700, color: theme.ink, lh: 1.5, track: 0.3 }]); break;
         case "titlepage":
+          if (b.illus && images[b.illus] && images[b.illus].w > 0 && images[b.illus].h > 0) { titleIllus(b); break; }
           stack(b, [
             { text: b.title, size: fs * 2.3, weight: 700, color: theme.ink, lh: 1.4, track: 0.12 },
             { text: b.subtitle, size: fs * 1.1, weight: 400, color: theme.ink, lh: 1.6, gap: fs * 0.8 },

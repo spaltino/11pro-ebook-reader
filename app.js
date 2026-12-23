@@ -29,7 +29,7 @@
   })();
 
   var S = {
-    screen: "auth", authed: false, base: null, manifest: null, code: "",
+    screen: "auth", authed: false, base: null, manifest: null, code: "", shelf: null, bookId: null, serial: "",
     c: 0, p: 0, pages: [], chapter: null, left: SESSION_SEC, expired: false
   };
   var keyCache = {};
@@ -64,7 +64,7 @@
       var c = document.createElement("canvas"); c.width = 160; c.height = 40;
       var x = c.getContext("2d");
       x.textBaseline = "top"; x.font = "14px sans-serif"; x.fillStyle = "#f60"; x.fillRect(4, 4, 60, 20);
-      x.fillStyle = "#069"; x.fillText("11% e-reader 마감 설계자", 6, 8);
+      x.fillStyle = "#069"; x.fillText("11PROTECTOR reader", 6, 8);
       fp = c.toDataURL();
     } catch (e) { fp = "x"; }
     var raw = [navigator.userAgent, screen.width + "x" + screen.height, navigator.language,
@@ -156,20 +156,48 @@
       return r.json();
     });
   }
-  function tryCode(code) {
+  function trySin(code) {
     return crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]).then(function (base) {
-      return fetchEnv("data/manifest.enc", true).then(function (env) {
+      return fetchEnv("data/shelf.enc", true).then(function (env) {
         keyCache = {};
         return decryptEnv(env, base);
-      }).then(function (manifest) { return { base: base, manifest: manifest }; });
+      }).then(function (shelf) { return { base: base, shelf: shelf }; });
     });
+  }
+
+  /* ---------- URL 파라미터 ---------- */
+  function urlParam(k) {
+    try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; }
+  }
+  function urlSerial() {
+    var d = String(urlParam("serial") || "").replace(/\D/g, "");
+    return d ? ("0000" + d).slice(-4) : "";
+  }
+  function urlBook() {
+    var id = urlParam("book");
+    if (!id || !S.shelf) return null;
+    return S.shelf.books.some(function (b) { return b.id === id; }) ? id : null;
+  }
+  function overrideTarget() {
+    if (!urlSerial() || !S.shelf || !S.shelf.books.length) return null;
+    return urlParam("book") || S.shelf.books[0].id;
+  }
+  function serialFor(id) {
+    var o = urlSerial();
+    if (o && overrideTarget() === id) return o;
+    var bk = S.shelf && S.shelf.books.filter(function (b) { return b.id === id; })[0];
+    return (bk && bk.demo_serial) || "0000";
+  }
+  function posPct(id) {
+    var p = lsJson("e11.pos." + id);
+    return p && typeof p.pct === "number" ? p.pct : 0;
   }
 
   /* ---------- 인증 UI ---------- */
   function setAuthBusy(on) {
     var b = $("enter");
     b.disabled = on;
-    b.textContent = on ? "여는 중…" : "책 열기";
+    b.textContent = on ? "여는 중…" : "서재 열기";
   }
   function authFail(silentStored, silent) {
     if (silentStored) lsDel("e11.code");
@@ -190,11 +218,15 @@
     }
     authBusy = true; setAuthBusy(true);
     if (!auto) $("authErr").textContent = "";
-    return layoutReady.then(function () { return tryCode(code); }).then(function (r) {
-      S.base = r.base; S.manifest = r.manifest; S.code = code; S.authed = true;
+    return layoutReady.then(function () { return trySin(code); }).then(function (r) {
+      S.base = r.base; S.shelf = r.shelf; S.code = code; S.authed = true;
       if ($("remember").checked) lsSet("e11.code", code); else lsDel("e11.code");
       authBusy = false; setAuthBusy(false);
-      return startReader();
+      startSession();
+      var ub = urlBook();
+      if (ub) return openBook(ub, true);
+      showShelf();
+      return null;
     }, function (err) {
       authBusy = false; setAuthBusy(false);
       var wrong = !err || err.name === "OperationError" || err.name === "SyntaxError" || err.name === "InvalidCharacterError";
@@ -202,19 +234,84 @@
       else if (!auto) { $("authErr").textContent = "문제가 발생했습니다. 잠시 후 다시 시도해 주세요."; }
     });
   }
+  function clearCanvas() {
+    if (cv && ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+  }
   function showAuth() {
-    S.screen = "auth"; S.authed = false; S.base = null; S.manifest = null; S.chapter = null; S.pages = [];
+    S.screen = "auth"; S.authed = false; S.base = null; S.shelf = null; S.manifest = null; S.bookId = null; S.serial = "";
+    S.chapter = null; S.pages = [];
     keyCache = {}; chCache.clear(); layCache.clear();
     S.expired = false;
     ["expired", "privacy", "loading"].forEach(function (id) { $(id).classList.remove("on"); });
     closeToc(); closeSet();
     $("reader").classList.remove("on");
+    $("shelf").classList.remove("on");
     $("auth").classList.add("on");
-    if (cv && ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
+    clearCanvas();
     var rc = lsGet("e11.code");
+    if (rc) $("code").value = formatCode(rc);
     $("remember").checked = !!rc;
     $("authErr").textContent = "";
     setAuthBusy(false);
+  }
+
+  /* ---------- 서재 ---------- */
+  function showShelf() {
+    S.screen = "shelf";
+    closeToc(); closeSet();
+    $("reader").classList.remove("on");
+    $("auth").classList.remove("on");
+    $("shelf").classList.add("on");
+    clearCanvas();
+    chCache.clear(); layCache.clear();
+    S.chapter = null; S.pages = []; S.manifest = null; S.bookId = null; S.serial = "";
+    renderShelf();
+  }
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function renderShelf() {
+    var list = $("shelfList"); list.textContent = "";
+    if (!S.shelf) return;
+    S.shelf.books.forEach(function (b) {
+      var pos = lsJson("e11.pos." + b.id), pct = posPct(b.id), has = !!pos;
+      var card = mk("article", "book-card");
+      card.setAttribute("data-test", "book-card"); card.setAttribute("data-book", b.id);
+      var cov = mk("div", "book-cover"), img = new Image();
+      img.alt = ""; img.draggable = false; img.src = b.cover.src;
+      var badge = mk("span", "badge", "#" + serialFor(b.id) + "번째 정품");
+      badge.setAttribute("data-test", "serial-badge");
+      cov.appendChild(img); cov.appendChild(badge);
+      var info = mk("div", "book-info");
+      info.appendChild(mk("h2", "book-title", "《" + b.title + "》"));
+      info.appendChild(mk("p", "book-sub", b.subtitle || ""));
+      info.appendChild(mk("p", "book-meta", (b.authors || []).join(", ") + " · " + b.publisher + " · " + b.edition));
+      var prog = mk("div", "book-prog"), bar = mk("div", "bar"), fill = document.createElement("i");
+      fill.style.width = pct + "%"; bar.appendChild(fill);
+      prog.appendChild(bar); prog.appendChild(mk("span", "pct", pct + "%"));
+      if (!has) prog.hidden = true;
+      info.appendChild(prog);
+      var act = mk("div", "book-actions");
+      if (has) {
+        var r = mk("button", "btn primary", "계속 읽기"); r.type = "button"; r.setAttribute("data-test", "open-resume");
+        r.addEventListener("click", function (e) { e.stopPropagation(); openBook(b.id, true); });
+        act.appendChild(r);
+      }
+      var st = mk("button", "btn " + (has ? "ghost" : "primary"), "처음부터 읽기"); st.type = "button"; st.setAttribute("data-test", "open-start");
+      st.addEventListener("click", function (e) { e.stopPropagation(); openBook(b.id, false); });
+      act.appendChild(st);
+      info.appendChild(act);
+      card.appendChild(cov); card.appendChild(info);
+      list.appendChild(card);
+    });
+    var note = "정품 인증은 11Protector 앱에서 숨은코드를 스캔한 뒤 발급되는 1회성 서명 토큰으로 확인합니다. 이 화면은 데모 모드입니다.";
+    var ot = overrideTarget();
+    if (ot) note += " · 데모 시리얼 미리보기: #" + serialFor(ot);
+    $("shelfNote").textContent = note;
+    updateLeft();
   }
 
   /* ---------- 캔버스/지오메트리 ---------- */
@@ -335,7 +432,8 @@
   function savePos() {
     var pg = S.pages[S.p];
     if (!pg) return;
-    lsSet("e11.pos", JSON.stringify({ c: S.c, b: pg.b, a: (pg.anchors && pg.anchors[0]) || null, p: S.p, t: Date.now() }));
+    if (!S.bookId) return;
+    lsSet("e11.pos." + S.bookId, JSON.stringify({ c: S.c, b: pg.b, a: (pg.anchors && pg.anchors[0]) || null, p: S.p, t: Date.now(), pct: percent() }));
   }
   function percent() {
     var m = S.manifest;
@@ -351,7 +449,7 @@
     if (!m) return "";
     return (m.label ? m.label + " · " : "") + m.title;
   }
-  function updateLeft() { $("left").textContent = "남은 시간 " + mmss(S.left); }
+  function updateLeft() { var t = "남은 시간 " + mmss(S.left); $("left").textContent = t; $("shelfLeft").textContent = t; }
   function updateUI() {
     if (!S.manifest) return;
     var pc = percent();
@@ -490,13 +588,14 @@
     var yb = geo.bottom + 22;
     ctx.font = "400 " + (fs * 0.62) + "px " + F;
     ctx.textAlign = "left";
-    ctx.fillText("《마감 설계자》 1교", geo.colX, yb);
+    ctx.fillText(S.manifest.footer || ("《" + S.manifest.book.title + "》 1교"), geo.colX, yb);
     ctx.textAlign = "right";
     ctx.fillText("이 장 " + (S.p + 1) + "/" + S.pages.length, geo.colX + geo.colW, yb);
   }
+  function wmLabel() { return "#" + S.serial + "번째 정품 · " + dev + " · " + wmStr; }
   function watermark(F) {
     if (!S.manifest) return;
-    var label = ((S.manifest.label || S.code) + " · " + dev + " · " + wmStr);
+    var label = wmLabel();
     var W = geo.W, H = geo.H, diag = Math.sqrt(W * W + H * H);
     ctx.save();
     ctx.globalAlpha = 0.06;
@@ -587,9 +686,9 @@
     Array.from(chCache.keys()).forEach(function (k) { if (k !== keep) chCache.delete(k); });
   }
   function tick() {
-    if (!S.authed) return;
+    if (!S.authed || (S.screen !== "shelf" && S.screen !== "reader")) return;
     var w = nowStr();
-    if (w !== wmStr && !S.expired) { wmStr = w; scheduleRender(); }
+    if (w !== wmStr && !S.expired) { wmStr = w; if (S.screen === "reader") scheduleRender(); }
     if (document.hidden || S.expired) return;
     S.left--; updateLeft();
     if (S.left <= 0) { S.left = 0; updateLeft(); expire(); }
@@ -597,12 +696,14 @@
   function extend() {
     var rc = S.code || lsGet("e11.code");
     if (!rc) { showAuth(); return Promise.resolve(false); }
-    return tryCode(rc).then(function (r) {
-      S.base = r.base; S.manifest = r.manifest;
-      startSession(); scheduleRender();
+    return trySin(rc).then(function (r) {
+      S.base = r.base; S.shelf = r.shelf; S.code = rc;
+      startSession();
+      if (S.screen === "reader") { scheduleRender(); updateUI(); }
+      else if (S.screen === "shelf") renderShelf();
       return true;
     }, function (err) {
-      if (err && (err.name === "OperationError" || err.name === "SyntaxError")) lsDel("e11.code");
+      lsDel("e11.code");
       showAuth();
       return false;
     });
@@ -612,24 +713,34 @@
     showAuth();
   }
 
-  /* ---------- 리더 시작 ---------- */
-  function startReader() {
-    S.screen = "reader";
-    $("auth").classList.remove("on");
-    $("reader").classList.add("on");
+  /* ---------- 책 열기 ---------- */
+  function openBook(id, resume) {
+    if (!S.authed || !S.shelf || !S.base || S.expired) return Promise.resolve(false);
+    if (!S.shelf.books.some(function (b) { return b.id === id; })) return Promise.resolve(false);
+    var base = S.base;
     showLoading();
-    applyTheme(); syncSettingsUI();
-    startSession();
-    return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).catch(function () { }).then(function () {
-      geo = computeGeo(); sizeCanvas(); ensureMeasure();
+    return fetchEnv("data/" + id + "/manifest.enc", true).then(function (env) {
+      return decryptEnv(env, base);
+    }).then(function (m) {
+      if (S.base !== base) throw new Error("locked");
+      S.manifest = m; S.bookId = id; S.serial = serialFor(id);
+      chCache.clear(); layCache.clear(); S.chapter = null; S.pages = [];
       buildToc();
-      var pos = lsJson("e11.pos"), n = S.manifest.chapters.length;
+      S.screen = "reader";
+      $("shelf").classList.remove("on");
+      $("reader").classList.add("on");
+      applyTheme(); syncSettingsUI();
+      return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).catch(function () { });
+    }).then(function () {
+      geo = computeGeo(); sizeCanvas(); ensureMeasure();
+      if (id === "magam" && !lsGet("e11.pos.magam") && lsGet("e11.pos")) lsSet("e11.pos.magam", lsGet("e11.pos"));
+      var pos = resume ? lsJson("e11.pos." + id) : null, n = S.manifest.chapters.length;
       var o = { p: 0 }, c = 0;
       if (pos && typeof pos.c === "number" && pos.c >= 0 && pos.c < n) {
         c = pos.c; o = { p: pos.p, b: pos.b, a: null };
       }
       return openAt(c, o);
-    });
+    }).catch(function (e) { loadError(e); return false; });
   }
 
   /* ---------- 이벤트 ---------- */
@@ -655,6 +766,8 @@
 
     $("btnPrev").addEventListener("click", prev);
     $("btnNext").addEventListener("click", next);
+    $("btnShelf").addEventListener("click", function () { savePos(); showShelf(); });
+    $("shelfRelock").addEventListener("click", relock);
     $("btnToc").addEventListener("click", openToc);
     $("tocClose").addEventListener("click", closeToc);
     $("btnSet").addEventListener("click", openSet);
@@ -723,11 +836,11 @@
     try { window.print = function () { }; } catch (e) { /* ignore */ }
     var pv = $("privacy");
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden) pv.classList.add("on"); else pv.classList.remove("on");
+      if (document.hidden) { if (S.screen !== "auth") pv.classList.add("on"); } else pv.classList.remove("on");
     });
-    window.addEventListener("beforeprint", function () { pv.classList.add("on"); });
+    window.addEventListener("beforeprint", function () { if (S.screen !== "auth") pv.classList.add("on"); });
     window.addEventListener("afterprint", function () { pv.classList.remove("on"); });
-    window.addEventListener("blur", function () { if (S.screen === "reader") pv.classList.add("on"); });
+    window.addEventListener("blur", function () { if (S.screen !== "auth") pv.classList.add("on"); });
     window.addEventListener("focus", function () { pv.classList.remove("on"); });
   }
 
@@ -736,13 +849,24 @@
     state: function () {
       var pg = S.pages[S.p];
       return {
-        screen: S.screen, authed: S.authed, chapter: S.c, page: S.p, pages: S.pages.length,
+        screen: S.screen, authed: S.authed, book: S.bookId, serial: S.serial,
+        wm: S.manifest ? wmLabel() : "", shelfCount: S.shelf ? S.shelf.books.length : 0, chapter: S.c, page: S.p, pages: S.pages.length,
         anchors: pg && pg.anchors ? pg.anchors.slice() : [],
         fs: settings.fs, lh: settings.lh, theme: settings.theme, left: S.left,
         percent: S.manifest ? percent() : 0, title: S.manifest ? chTitleStr() : "",
         chars: S.manifest ? S.manifest.chars : 0
       };
     },
+    shelfInfo: function () {
+      if (!S.shelf) return [];
+      return S.shelf.books.map(function (b) {
+        var card = document.querySelector('[data-test="book-card"][data-book="' + b.id + '"]');
+        var im = card && card.querySelector("img");
+        return { id: b.id, title: b.title, serial: serialFor(b.id), badge: "#" + serialFor(b.id) + "번째 정품",
+          pct: posPct(b.id) || 0, hasProgress: !!lsJson("e11.pos." + b.id), coverOk: !!(im && im.complete && im.naturalWidth > 0) };
+      });
+    },
+    openBook: openBook, showShelf: showShelf, setLeft: function (n) { S.left = n; updateLeft(); },
     go: go, gotoAnchor: gotoAnchor, setTheme: setTheme, setFs: setFs, setLh: setLh,
     next: next, prev: prev, unlockSession: extend, setPage: setPage,
     pageInfo: function () {
